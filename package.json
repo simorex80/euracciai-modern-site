@@ -6,7 +6,7 @@
   "packageManager": "npm@12.2.3",
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.browser.json",
     "start": "node build/server.js",
     "dev": "tsx watch server.ts",
     "build:static": "npm run build && node build/build-static.js",

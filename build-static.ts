@@ -19,7 +19,7 @@ async function writeHtml(filePath: string, html: string) {
   await fs.writeFile(filePath, html, 'utf8');
 }
 
-async function renderPage(template: string, data: ejs.Data): Promise<string> {
+async function renderPage(template: string, data: ReturnType<typeof render>): Promise<string> {
   const templatePath = path.join(VIEWS_DIR, `${template}.ejs`);
   return ejs.renderFile(templatePath, data, { views: [VIEWS_DIR] });
 }
@@ -40,7 +40,7 @@ function localeRoutes(locale: Locale) {
     { relPath: `${locale}/${r.divisioni}/index.html`, template: 'pages/divisions', page: 'divisioni', pathKey: 'divisioni', currentPath: `/${locale}/${r.divisioni}` },
     { relPath: `${locale}/${r.partners}/index.html`, template: 'pages/partners', page: 'partners', pathKey: 'partners', currentPath: `/${locale}/${r.partners}` },
     { relPath: `${locale}/${r.contatti}/index.html`, template: 'pages/contact', page: 'contatti', pathKey: 'contatti', currentPath: `/${locale}/${r.contatti}` }
-  ];
+  ] as const;
 }
 
 async function buildStatic() {

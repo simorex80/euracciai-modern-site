@@ -2,12 +2,15 @@ import { productDetails } from './product-details';
 
 type Locale = 'it' | 'en';
 type RouteKey = 'home' | 'azienda' | 'prodotti' | 'divisioni' | 'partners' | 'contatti';
+type Page = RouteKey | '404';
 type PathParams = { id?: string };
+type ProductItem = string | { title: string; description: string; url?: string };
 type ProductDetail = {
   paragraphs?: string[];
   images?: string[];
   files?: Array<{ href: string; label: string }>;
 };
+const allProductDetails: Record<Locale, Partial<Record<string, ProductDetail>>> = productDetails;
 
 const routeMap = {
   it: { home: '', azienda: 'azienda', prodotti: 'prodotti', divisioni: 'divisioni', partners: 'partners', contatti: 'contatti' },
@@ -495,12 +498,10 @@ function buildPathFor(locale: Locale) {
 function getProducts(locale: Locale = 'it') {
   const lang = locale === 'en' ? 'en' : 'it';
   return localized.divisions[lang].flatMap((division) =>
-    division.products.map((item, index) => {
-      const productItem = item as any;
+    division.products.map((item: ProductItem, index) => {
       const id = `${division.id}-${index + 1}`;
-      const allDetails = productDetails as Record<Locale, Record<string, ProductDetail>>;
-      const details = allDetails[lang][id] ?? {};
-      const sharedAssets = allDetails.it[id] ?? {};
+      const details = allProductDetails[lang][id] ?? {};
+      const sharedAssets = allProductDetails.it[id] ?? {};
       return {
         id,
         divisionId: division.id,
@@ -508,9 +509,9 @@ function getProducts(locale: Locale = 'it') {
         divisionTitle: division.title,
         divisionSubtitle: division.subtitle,
         divisionColor: division.color,
-        title: typeof item === 'string' ? item : productItem.title,
-        description: typeof item === 'string' ? '' : productItem.description,
-        url: typeof item === 'string' ? undefined : productItem.url,
+        title: typeof item === 'string' ? item : item.title,
+        description: typeof item === 'string' ? '' : item.description,
+        url: typeof item === 'string' ? undefined : item.url,
         paragraphs: details.paragraphs || [],
         images: details.images || sharedAssets.images || [],
         files: details.files || sharedAssets.files || []
@@ -543,12 +544,21 @@ function makeRelative(fromPath: string, toPath: string) {
   return rel || '.';
 }
 
-function render(locale: Locale = 'it', page: string, data: Record<string, any> = {}): Record<string, any> {
+type RenderOptions = {
+  pathKey?: RouteKey;
+  pathParams?: PathParams;
+  currentPath?: string;
+  staticMode?: boolean;
+  division?: (typeof localized.divisions)[Locale][number];
+  product?: ReturnType<typeof getProducts>[number];
+};
+
+function render(locale: Locale = 'it', page: Page, data: RenderOptions = {}) {
   const lang = locale === 'en' ? 'en' : 'it';
   const pathFor = buildPathFor(lang);
   const staticMode = Boolean(data.staticMode);
   const switchLocale = lang === 'it' ? 'en' : 'it';
-  const pathKey = data.pathKey || page;
+  const pathKey = data.pathKey ?? (page === '404' ? 'home' : page);
   const pathParams = data.pathParams || {};
   const currentPath = data.currentPath || pathFor(pathKey, pathParams);
   const localePaths = {
@@ -559,8 +569,9 @@ function render(locale: Locale = 'it', page: string, data: Record<string, any> =
   const selectedDivisions = localized.divisions[lang];
   const selectedProducts = getProducts(lang);
   let division = data.division;
-  if (division && division.id) {
-    division = selectedDivisions.find((d) => d.id === division.id) || division;
+  const divisionId = division?.id;
+  if (divisionId) {
+    division = selectedDivisions.find((d) => d.id === divisionId) || division;
   }
   const product = data.product || (pathKey === 'prodotti' && pathParams.id ? findProduct(lang, pathParams.id) : undefined);
 

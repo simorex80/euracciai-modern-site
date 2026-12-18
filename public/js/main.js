@@ -14,8 +14,8 @@ if ('IntersectionObserver' in window) {
 }
 
 const mobileToggle = document.querySelector('.mobile-menu-toggle');
-const mobileNav = document.querySelector('#mobile-nav');
-if (mobileToggle && mobileNav) {
+const mobileNav = document.getElementById('mobile-nav');
+if (mobileToggle instanceof HTMLButtonElement && mobileNav) {
   const closeMenu = () => {
     document.body.classList.remove('mobile-nav-open');
     mobileToggle.setAttribute('aria-expanded', 'false');
