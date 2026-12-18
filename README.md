@@ -4,8 +4,8 @@ Sito corporate bilingue (`it` / `en`) realizzato con Express, EJS e TypeScript. 
 
 ## Requisiti
 
-- Node.js `>= 24`
-- npm (incluso con Node.js)
+- Node.js `>= 26` (versione di riferimento in `.node-version`)
+- npm `>= 12.2.3` (versione di riferimento nel campo `packageManager` di `package.json`)
 
 ## Installazione
 
@@ -138,7 +138,7 @@ Pubblica direttamente il contenuto di `dist/`. La cartella è generata e non dev
 - Il frontend non dipende da font o script di terze parti.
 - La pagina contatti espone recapiti e link `mailto:`; non esiste un form di invio o persistenza dati.
 - TypeScript usa modalità `strict` e `noUncheckedIndexedAccess`.
-- Il target TypeScript è `ES2024`, coerente con il requisito minimo Node.js 24.
+- Il target TypeScript è `ES2024`, supportato dalla versione minima di Node.js richiesta.
 
 ## Aggiornamento Dipendenze
 

@@ -19,7 +19,7 @@
   - Do not edit generated files directly; change source files and rebuild.
 
 ## Commands
-- Required runtime: Node.js `>=24`; backward compatibility with older Node.js releases is not required.
+- Required runtime: Node.js `>=26` and npm `>=12.2.3`. Use the versions declared in `.node-version` and `package.json` for local development and GitHub Pages.
 - Reproducible install: `npm ci`
 - TypeScript build: `npm run build`
 - Type check only: `npm run typecheck`
@@ -105,11 +105,11 @@
   - `"moduleResolution": "NodeNext"`
 - `build-static.ts` and `server.ts` resolve project paths from `process.cwd()` to keep build/runtime stable.
 - TypeScript is strict and uses `noUncheckedIndexedAccess`; do not weaken compiler settings to bypass errors.
-- TypeScript targets `ES2024`, matching the Node.js 24 minimum.
+- TypeScript targets `ES2024`, which is supported by the required Node.js runtime.
 - The dynamic server uses a restrictive Helmet CSP. Shared templates must not introduce inline styles/scripts or third-party runtime assets without updating and reviewing the policy.
 - `public/js/normalize-path.js` is loaded early from `<head>`; `public/js/main.js` is deferred.
 - Contact routes are read-only. There is no contact form backend or placeholder POST endpoint.
-- Runtime dependencies are on Express 5, EJS 6, and Helmet 8.
+- Runtime dependencies are on Express 5, EJS 7, and Helmet 9.
 - GitHub Pages uses the current major releases of checkout, setup-node, upload-pages-artifact, and deploy-pages; verify official releases before changing them.
 
 ## QA Checklist Before Release
